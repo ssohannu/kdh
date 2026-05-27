@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>월수입 탐정 - 수익 추정 계산기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #020617;
+      color: white;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(124, 58, 237, 0.35), transparent 30%),
+        radial-gradient(circle at 90% 20%, rgba(34, 211, 238, 0.22), transparent 32%),
+        radial-gradient(circle at 45% 90%, rgba(16, 185, 129, 0.16), transparent 35%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .logo-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 18px;
+      background: white;
+      color: #020617;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .logo h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .logo p {
+      margin: 2px 0 0;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    nav button.active,
+    nav button:hover {
+      background: white;
+      color: #020617;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 20px 70px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+      padding-top: 40px;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(42px, 6vw, 72px);
+      line-height: 1.05;
+      letter-spacing: -2.5px;
+    }
+
+    .cyan {
+      color: #67e8f9;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 18px;
+      line-height: 1.75;
+      max-width: 680px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 22px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      background: #67e8f9;
+      color: #020617;
+    }
+
+    .btn.secondary {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 30px;
+      padding: 26px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.25);
+    }
+
+    .white-card {
+      background: white;
+      color: #020617;
+      border: 0;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: #67e8f9;
+      color: #020617;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .card-title h2,
+    .card-title h3 {
+      margin: 0;
+    }
+
+    .card-title p {
+      margin: 3px 0 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      background: rgba(15,23,42,0.92);
+      color: white;
+      padding: 13px 14px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #67e8f9;
+      box-shadow: 0 0 0 4px rgba(103,232,249,0.12);
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: #67e8f9;
+    }
+
+    .creator-box {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(2,6,23,0.38);
+      border-radius: 24px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .creator-title {
+      color: #a5f3fc;
+      font-weight: 900;
+    }
+
+    .toggle {
+      border: 0;
+      width: 100%;
+      border-radius: 16px;
+      padding: 13px 14px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .toggle.on {
+      background: #67e8f9;
+      color: #020617;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .result-header h3 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .result-header p {
+      color: #64748b;
+      margin: 6px 0 0;
+      font-weight: 700;
+    }
+
+    .share-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      border: 0;
+      background: #020617;
+      color: white;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .money-box {
+      background: #020617;
+      color: white;
+      border-radius: 26px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .money-box p {
+      margin: 0 0 8px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .money-main {
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.15;
+      font-weight: 1000;
+      letter-spacing: -1px;
+    }
+
+    .annual {
+      margin-top: 16px;
+      color: #a5f3fc;
+      font-weight: 900;
+    }
+
+    .bar-row {
+      margin: 14px 0;
+    }
+
+    .bar-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+
+    .bar-info span:last-child {
+      color: #64748b;
+    }
+
+    .bar-bg {
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #020617;
+      border-radius: 999px;
+    }
+
+    .notice {
+      margin-top: 22px;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 15px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tax-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .tax-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 15px;
+    }
+
+    .tax-box span {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .tax-box strong {
+      font-size: 20px;
+      font-weight: 1000;
+    }
+
+    .country-table-wrap {
+      margin-top: 22px;
+      overflow-x: auto;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .country-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: white;
+      color: #020617;
+    }
+
+    .country-table th,
+    .country-table td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    .country-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 1000;
+    }
+
+    .country-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .compare-grid,
+    .ranking-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .compare-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mini-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .mini-card span {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .ranking-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .rank-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .rank-num {
+      font-size: 32px;
+      font-weight: 1000;
+      color: #a5f3fc;
+      margin-bottom: 18px;
+    }
+
+    .rank-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .rank-card p {
+      margin: 0 0 14px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .rank-money {
+      font-size: 22px;
+      font-weight: 1000;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .about-card p {
+      color: #cbd5e1;
+      line-height: 1.8;
+    }
+
+    .cyan-card {
+      background: #67e8f9;
+      color: #020617;
+      border: 0;
+    }
+
+    .cyan-card p {
+      color: #0f172a;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .info-list div {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(2,6,23,0.1);
+      font-weight: 900;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .layout,
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ranking-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tax-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+
+      nav button {
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      .two-col,
+      .three-col,
+      .compare-grid,
+      .ranking-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 20px;
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-icon">₩</div>
+      <div>
+        <h1>월수입 탐정</h1>
+        <p>직업과 조건으로 보는 월 추정 수익</p>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-page="home" onclick="showPage('home')">메인</button>
+      <button class="nav-btn" data-page="input" onclick="showPage('input')">계산하기</button>
+      <button class="nav-btn" data-page="ranking" onclick="showPage('ranking')">수익 랭킹</button>
+      <button class="nav-btn" data-page="about" onclick="showPage('about')">소개</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="hero">
+        <div>
+          <div class="badge">✨ 재미있게 보는 참고용 월수입 계산기</div>
+          <h2>이 사람은 <span class="cyan">한 달에</span><br />얼마 벌까?</h2>
+          <p>
+            직업, 나이, 경력, 지역, 팔로워 수, 플랫폼 같은 조건을 선택하면 월 추정 수익 범위를 계산해줘요.
+            인플루언서부터 교수, 알바, 개발자, 연예인까지 비교할 수 있어요.
+          </p>
+          <div class="hero-actions">
+            <button class="btn" onclick="showPage('input')">내 조건으로 계산하기</button>
+            <button class="btn secondary" onclick="showPage('ranking')">인기 직업 보기</button>
+          </div>
+        </div>
+
+        <div id="homeResult"></div>
+      </div>
+    </section>
+
+    <section id="input" class="page">
+      <div class="layout">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon-box">💼</div>
+            <div>
+              <h2>조건 입력</h2>
+              <p>값을 바꾸면 결과가 바로 바뀌어요.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              직업 선택
+              <select id="jobId" onchange="updateInput()"></select>
+            </label>
+
+            <label id="customJobWrap" style="display:none;">
+              직업 직접 입력
+              <input id="customJobName" placeholder="예: 웹툰 작가, 작곡가, 카페 매니저" oninput="updateInput()" />
+            </label>
+
+            <div class="two-col">
+              <label>
+                나이: <span id="ageLabel">28세</span>
+                <input id="age" type="range" min="15" max="75" value="28" oninput="updateInput()" />
+              </label>
+              <label>
+                경력: <span id="careerLabel">3년</span>
+                <input id="career" type="range" min="0" max="40" value="3" oninput="updateInput()" />
+              </label>
+            </div>
+
+            <div class="three-col">
+              <label>
+                지역
+                <select id="region" onchange="updateInput()"></select>
+              </label>
+              <label>
+                직급/레벨
+                <select id="position" onchange="updateInput()"></select>
+              </label>
+              <label>
+                고용 형태
+                <select id="employment" onchange="updateInput()"></select>
+              </label>
+            </div>
+
+            <div class="three-col">
+              <label>
+                세금 기준 국가
+                <select id="taxCountry" onchange="updateInput()"></select>
+              </label>
+              <label>
+                주당 근무 시간: <span id="hoursLabel">40시간</span>
+                <input id="hoursPerWeek" type="range" min="5" max="80" value="40" oninput="updateInput()" />
+              </label>
+              <label>
+                인지도: <span id="fameLabel">4/10</span>
+                <input id="fame" type="range" min="1" max="10" value="4" oninput="updateInput()" />
+              </label>
+              <label>
+                수익원 개수: <span id="incomeSourcesLabel">3개</span>
+                <input id="incomeSources" type="range" min="1" max="8" value="3" oninput="updateInput()" />
+              </label>
+            </div>
+
+            <div id="creatorOptions" class="creator-box">
+              <div class="creator-title">👤 인플루언서/유명인 전용 옵션</div>
+              <div class="two-col">
+                <label>
+                  플랫폼
+                  <select id="platform" onchange="updateInput()"></select>
+                </label>
+                <label>
+                  굿즈/강의/후원
+                  <button id="hasMerch" class="toggle" type="button" onclick="toggleMerch()">없음</button>
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  팔로워 수
+                  <input id="followers" type="number" value="50000" min="0" oninput="updateInput()" />
+                </label>
+                <label>
+                  평균 조회수
+                  <input id="avgViews" type="number" value="20000" min="0" oninput="updateInput()" />
+                </label>
+                <label>
+                  월 업로드 빈도: <span id="uploadsLabel">8회</span>
+                  <input id="uploadsPerMonth" type="range" min="1" max="60" value="8" oninput="updateInput()" />
+                </label>
+                <label>
+                  월 협찬 횟수: <span id="sponsorLabel">2회</span>
+                  <input id="sponsorDeals" type="range" min="0" max="20" value="2" oninput="updateInput()" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div id="mainResult"></div>
+          <div id="comparison"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ranking" class="page">
+      <div class="card-title">
+        <div class="icon-box">🏆</div>
+        <div>
+          <h2>직업별 평균 수익 랭킹</h2>
+          <p>임시 기준값으로 만든 예시 랭킹입니다.</p>
+        </div>
+      </div>
+      <div id="rankingGrid" class="ranking-grid"></div>
+    </section>
+
+    <section id="about" class="page">
+      <div class="about-grid">
+        <div class="card about-card">
+          <div class="card-title">
+            <div class="icon-box">ℹ️</div>
+            <h2>사이트 소개</h2>
+          </div>
+          <p>
+            월수입 탐정은 개인의 실제 소득을 추적하거나 공개하는 사이트가 아닙니다.
+            사용자가 입력한 직업, 경력, 지역, 근무 조건, 플랫폼 수치 등을 바탕으로 월 추정 수익 범위를 재미있게 계산하는 참고용 도구입니다.
+          </p>
+          <p>
+            현재 계산 로직은 임시 데이터 기반입니다. 실제 서비스로 확장할 때는 고용노동부, 통계청, 플랫폼 광고 단가, 업계 평균 자료, 자체 설문 데이터 등을 연결해 정확도를 높일 수 있습니다.
+          </p>
+        </div>
+
+        <div class="card cyan-card">
+          <h2>중요 안내</h2>
+          <p>
+            이 수치는 참고용 추정치이며 실제 수익과 다를 수 있습니다.
+            특정 개인의 소득을 단정하거나 개인정보를 추적하지 않습니다.
+          </p>
+          <div class="info-list">
+            <div>개인정보 기반 추적 없음</div>
+            <div>직업 조건 기반 추정</div>
+            <div>나중에 API/DB 연결 가능</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const JOBS = [
+      { id: "influencer", name: "인플루언서", category: "creator", baseMin: 120, baseMax: 700 },
+      { id: "youtuber", name: "유튜버", category: "creator", baseMin: 80, baseMax: 900 },
+      { id: "tiktoker", name: "틱톡커", category: "creator", baseMin: 60, baseMax: 500 },
+      { id: "instagram", name: "인스타그램 인플루언서", category: "creator", baseMin: 70, baseMax: 650 },
+      { id: "president", name: "대통령", category: "public", baseMin: 1800, baseMax: 2300 },
+      { id: "assembly", name: "국회의원", category: "public", baseMin: 1000, baseMax: 1500 },
+      { id: "convenience", name: "편의점 알바", category: "parttime", baseMin: 90, baseMax: 230 },
+      { id: "professor", name: "대학 교수", category: "professional", baseMin: 450, baseMax: 1000 },
+      { id: "doctor", name: "의사", category: "professional", baseMin: 700, baseMax: 2500 },
+      { id: "lawyer", name: "변호사", category: "professional", baseMin: 450, baseMax: 2200 },
+      { id: "teacher", name: "교사", category: "public", baseMin: 280, baseMax: 650 },
+      { id: "office", name: "회사원", category: "employee", baseMin: 250, baseMax: 750 },
+      { id: "owner", name: "자영업자", category: "business", baseMin: 150, baseMax: 1500 },
+      { id: "athlete", name: "운동선수", category: "celebrity", baseMin: 300, baseMax: 5000 },
+      { id: "celebrity", name: "연예인", category: "celebrity", baseMin: 300, baseMax: 7000 },
+      { id: "rider", name: "배달 라이더", category: "gig", baseMin: 220, baseMax: 650 },
+      { id: "developer", name: "개발자", category: "employee", baseMin: 320, baseMax: 1200 },
+      { id: "designer", name: "디자이너", category: "employee", baseMin: 240, baseMax: 800 },
+      { id: "custom", name: "기타 직접 입력", category: "custom", baseMin: 200, baseMax: 600 }
+    ];
+
+    const PLATFORMS = {
+      YouTube: { ad: 1.25, sponsor: 1.35, donation: 1.15 },
+      Instagram: { ad: 0.85, sponsor: 1.45, donation: 0.8 },
+      TikTok: { ad: 0.7, sponsor: 1.25, donation: 0.9 },
+      Twitch: { ad: 0.8, sponsor: 1.1, donation: 1.8 },
+      Blog: { ad: 0.75, sponsor: 0.9, donation: 0.5 }
+    };
+
+    const REGION_FACTOR = {
+      서울: 1.18,
+      수도권: 1.08,
+      광역시: 1,
+      지방: 0.92,
+      해외: 1.25
+    };
+
+    const POSITION_FACTOR = {
+      입문: 0.75,
+      주니어: 0.9,
+      중간: 1.05,
+      시니어: 1.25,
+      리더급: 1.55,
+      유명인급: 2.2
+    };
+
+    const EMPLOYMENT_FACTOR = {
+      정규직: 1,
+      계약직: 0.88,
+      프리랜서: 1.12,
+      파트타임: 0.65,
+      자영업: 1.2
+    };
+
+    const TAX_PROFILES = {
+      한국: { incomeFactor: 1.0, taxRate: 0.18, socialRate: 0.08, currency: "₩" },
+      미국: { incomeFactor: 1.75, taxRate: 0.24, socialRate: 0.0765, currency: "$" },
+      일본: { incomeFactor: 1.15, taxRate: 0.2, socialRate: 0.11, currency: "¥" },
+      영국: { incomeFactor: 1.45, taxRate: 0.23, socialRate: 0.09, currency: "£" },
+      독일: { incomeFactor: 1.5, taxRate: 0.28, socialRate: 0.14, currency: "€" },
+      프랑스: { incomeFactor: 1.38, taxRate: 0.25, socialRate: 0.15, currency: "€" },
+      호주: { incomeFactor: 1.6, taxRate: 0.24, socialRate: 0.04, currency: "A$" },
+      캐나다: { incomeFactor: 1.48, taxRate: 0.23, socialRate: 0.07, currency: "C$" },
+      싱가포르: { incomeFactor: 1.62, taxRate: 0.12, socialRate: 0.08, currency: "S$" },
+      베트남: { incomeFactor: 0.42, taxRate: 0.13, socialRate: 0.08, currency: "₫" }
+    };
+
+    const EXCHANGE_RATE_TO_KRW = {
+      한국: 1,
+      미국: 1350,
+      일본: 9,
+      영국: 1700,
+      독일: 1450,
+      프랑스: 1450,
+      호주: 900,
+      캐나다: 1000,
+      싱가포르: 1000,
+      베트남: 0.055
+    };
+
+    let input = {
+      jobId: "youtuber",
+      customJobName: "",
+      age: 28,
+      career: 3,
+      region: "서울",
+      position: "중간",
+      employment: "프리랜서",
+      hoursPerWeek: 40,
+      fame: 4,
+      incomeSources: 3,
+      taxCountry: "한국",
+      platform: "YouTube",
+      followers: 50000,
+      avgViews: 20000,
+      uploadsPerMonth: 8,
+      sponsorDeals: 2,
+      hasMerch: false
+    };
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function formatMoney(value) {
+      const rounded = Math.max(0, Math.round(value));
+      if (rounded >= 10000) {
+        return (rounded / 10000).toFixed(1) + "억 원";
+      }
+      return rounded.toLocaleString() + "만 원";
+    }
+
+    function calculateTax(monthlyIncome, country) {
+      const profile = TAX_PROFILES[country] || TAX_PROFILES.한국;
+      const yearlyIncome = monthlyIncome * 12;
+      let effectiveTaxRate = profile.taxRate;
+
+      if (yearlyIncome < 3000) effectiveTaxRate *= 0.55;
+      else if (yearlyIncome < 6000) effectiveTaxRate *= 0.75;
+      else if (yearlyIncome > 30000) effectiveTaxRate *= 1.35;
+      else if (yearlyIncome > 15000) effectiveTaxRate *= 1.22;
+
+      const totalRate = clamp(effectiveTaxRate + profile.socialRate, 0.03, 0.52);
+      const monthlyTax = monthlyIncome * totalRate;
+      const afterTax = monthlyIncome - monthlyTax;
+
+      return { rate: totalRate, monthlyTax, afterTax };
+    }
+
+    function makeCountryComparison(result) {
+      const baseMid = (result.monthlyMin + result.monthlyMax) / 2;
+      return Object.keys(TAX_PROFILES).map(country => {
+        const profile = TAX_PROFILES[country];
+        const monthlyKRW = baseMid * profile.incomeFactor;
+        const tax = calculateTax(monthlyKRW, country);
+        const localMonthly = monthlyKRW / EXCHANGE_RATE_TO_KRW[country];
+        const localTax = tax.monthlyTax / EXCHANGE_RATE_TO_KRW[country];
+        return {
+          country,
+          monthlyKRW,
+          monthlyTaxKRW: tax.monthlyTax,
+          afterTaxKRW: tax.afterTax,
+          localMonthly,
+          localTax,
+          currency: profile.currency,
+          rate: tax.rate
+        };
+      });
+    }
+
+    function formatLocalMoney(value, currency) {
+      return currency + Math.round(value).toLocaleString();
+    }
+
+    function estimateIncome(data) {
+      const job = JOBS.find(item => item.id === data.jobId) || JOBS[0];
+      const isCreator = job.category === "creator";
+
+      let min = job.baseMin;
+      let max = job.baseMax;
+
+      const careerFactor = clamp(0.72 + data.career * 0.045, 0.7, 1.85);
+      const ageFactor = data.age < 25 ? 0.9 : data.age < 35 ? 1.05 : data.age < 50 ? 1.12 : 1.02;
+      const hourFactor = clamp(data.hoursPerWeek / 40, 0.45, 1.45);
+      const fameFactor = 0.8 + data.fame * 0.14;
+      const sourceFactor = 0.85 + data.incomeSources * 0.08;
+
+      min *= careerFactor * ageFactor * REGION_FACTOR[data.region] * POSITION_FACTOR[data.position] * EMPLOYMENT_FACTOR[data.employment];
+      max *= careerFactor * ageFactor * REGION_FACTOR[data.region] * POSITION_FACTOR[data.position] * EMPLOYMENT_FACTOR[data.employment];
+
+      if (!isCreator && job.category !== "celebrity") {
+        min *= hourFactor;
+        max *= hourFactor;
+      }
+
+      min *= fameFactor * sourceFactor;
+      max *= fameFactor * sourceFactor;
+
+      let breakdown = [
+        { label: "기본 급여/매출", value: 70 },
+        { label: "성과/수당", value: 15 },
+        { label: "부수입", value: 10 },
+        { label: "기타", value: 5 }
+      ];
+
+      if (isCreator || job.category === "celebrity") {
+        const platform = PLATFORMS[data.platform] || PLATFORMS.YouTube;
+        const followerPower = Math.pow(Math.max(data.followers, 1) / 10000, 0.72);
+        const viewPower = Math.pow(Math.max(data.avgViews, 1) / 10000, 0.66);
+        const uploadPower = clamp(data.uploadsPerMonth / 8, 0.35, 2.2);
+        const sponsorPower = 1 + data.sponsorDeals * 0.18;
+        const merchPower = data.hasMerch ? 1.18 : 1;
+        const creatorMultiplier = clamp((followerPower * 0.55 + viewPower * 0.45) * uploadPower * sponsorPower * merchPower, 0.25, 35);
+
+        min = job.baseMin * creatorMultiplier * platform.ad * 0.75;
+        max = job.baseMax * creatorMultiplier * platform.sponsor * 1.15;
+
+        const ad = Math.round(30 * platform.ad);
+        const sponsor = Math.round(35 * platform.sponsor + data.sponsorDeals * 2);
+        const donation = Math.round(data.hasMerch ? 18 * platform.donation : 10 * platform.donation);
+        const etc = Math.max(5, 100 - ad - sponsor - donation);
+        const total = ad + sponsor + donation + etc;
+
+        const adPercent = Math.round((ad / total) * 100);
+        const sponsorPercent = Math.round((sponsor / total) * 100);
+        const donationPercent = Math.round((donation / total) * 100);
+
+        breakdown = [
+          { label: "광고", value: adPercent },
+          { label: "협찬", value: sponsorPercent },
+          { label: data.hasMerch ? "굿즈/강의/후원" : "후원", value: donationPercent },
+          { label: "기타", value: Math.max(1, 100 - adPercent - sponsorPercent - donationPercent) }
+        ];
+      }
+
+      if (data.customJobName.trim() && job.id === "custom") {
+        const customFactor = 0.8 + data.fame * 0.16 + data.career * 0.03;
+        min = 170 * customFactor * REGION_FACTOR[data.region];
+        max = 520 * customFactor * POSITION_FACTOR[data.position] * sourceFactor;
+      }
+
+      const midpoint = (min + max) / 2;
+      let level = "평균 수준";
+      if (midpoint >= 1200) level = "상위 10% 수준";
+      else if (midpoint >= 650) level = "상위권 수준";
+      else if (midpoint <= 180) level = "초기/파트타임 수준";
+
+      const monthlyMid = (min + max) / 2;
+      const tax = calculateTax(monthlyMid, data.taxCountry);
+
+      return {
+        jobName: job.id === "custom" && data.customJobName ? data.customJobName : job.name,
+        monthlyMin: min,
+        monthlyMax: max,
+        monthlyMid,
+        monthlyTax: tax.monthlyTax,
+        afterTax: tax.afterTax,
+        taxRate: tax.rate,
+        taxCountry: data.taxCountry,
+        annualMin: min * 12,
+        annualMax: max * 12,
+        level,
+        breakdown,
+        similar: JOBS.filter(item => item.category === job.category && item.id !== job.id).slice(0, 3)
+      };
+    }
+
+    function resultHTML(result) {
+      return `
+        <div class="card white-card">
+          <div class="result-header">
+            <div>
+              <div class="badge" style="background:#f1f5f9;color:#475569;margin-bottom:12px;">🔎 추정 결과</div>
+              <h3>${result.jobName}</h3>
+              <p>${result.level}</p>
+            </div>
+            <button class="share-btn" onclick="shareResult()">↗</button>
+          </div>
+
+          <div class="money-box">
+            <p>월 추정 수익</p>
+            <div class="money-main">약 ${formatMoney(result.monthlyMin)} ~ ${formatMoney(result.monthlyMax)}</div>
+            <div class="annual">연 추정 수익: 약 ${formatMoney(result.annualMin)} ~ ${formatMoney(result.annualMax)}</div>
+          </div>
+
+          <div class="tax-grid">
+            <div class="tax-box">
+              <span>${result.taxCountry} 기준 월 세금/공제 추정</span>
+              <strong>약 ${formatMoney(result.monthlyTax)}</strong>
+            </div>
+            <div class="tax-box">
+              <span>월 실수령액 추정</span>
+              <strong>약 ${formatMoney(result.afterTax)}</strong>
+            </div>
+            <div class="tax-box">
+              <span>추정 공제율</span>
+              <strong>${Math.round(result.taxRate * 100)}%</strong>
+            </div>
+          </div>
+
+          <h3 style="margin:0 0 12px;">📈 수익 구성 비율</h3>
+          ${result.breakdown.map(item => `
+            <div class="bar-row">
+              <div class="bar-info"><span>${item.label}</span><span>${item.value}%</span></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${item.value}%"></div></div>
+            </div>
+          `).join("")}
+
+          <h3 style="margin:26px 0 12px;">🌍 해외에서 같은 직군이라면?</h3>
+          <div class="country-table-wrap">
+            <table class="country-table">
+              <thead>
+                <tr>
+                  <th>국가</th>
+                  <th>월 추정 수익</th>
+                  <th>월 세금/공제</th>
+                  <th>월 실수령액</th>
+                  <th>현지 통화 기준</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${makeCountryComparison(result).map(row => `
+                  <tr>
+                    <td><strong>${row.country}</strong></td>
+                    <td>약 ${formatMoney(row.monthlyKRW)}</td>
+                    <td>약 ${formatMoney(row.monthlyTaxKRW)} <small>(${Math.round(row.rate * 100)}%)</small></td>
+                    <td>약 ${formatMoney(row.afterTaxKRW)}</td>
+                    <td>${formatLocalMoney(row.localMonthly, row.currency)} / 세금 ${formatLocalMoney(row.localTax, row.currency)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice">
+            이 수치는 참고용 추정치이며 실제 수익과 다를 수 있습니다. 세금은 국가별 평균 공제율을 단순화한 값이며, 실제 세금은 소득공제, 보험료, 거주 형태, 부양가족, 계약 형태에 따라 달라집니다. 특정 개인의 실제 소득을 단정하지 않습니다.
+          </div>
+        </div>
+      `;
+    }
+
+    function comparisonHTML(result) {
+      if (!result.similar.length) return "";
+      return `
+        <div class="card" style="margin-top:20px;">
+          <h3 style="margin-top:0;">비슷한 직업군 비교</h3>
+          <div class="compare-grid">
+            ${result.similar.map(job => `
+              <div class="mini-card">
+                <strong>${job.name}</strong>
+                <span>기준값 월 ${formatMoney((job.baseMin + job.baseMax) / 2)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateInput() {
+      input.jobId = document.getElementById("jobId").value;
+      input.customJobName = document.getElementById("customJobName").value;
+      input.age = Number(document.getElementById("age").value);
+      input.career = Number(document.getElementById("career").value);
+      input.region = document.getElementById("region").value;
+      input.position = document.getElementById("position").value;
+      input.employment = document.getElementById("employment").value;
+      input.taxCountry = document.getElementById("taxCountry").value;
+      input.hoursPerWeek = Number(document.getElementById("hoursPerWeek").value);
+      input.fame = Number(document.getElementById("fame").value);
+      input.incomeSources = Number(document.getElementById("incomeSources").value);
+      input.platform = document.getElementById("platform").value;
+      input.followers = Number(document.getElementById("followers").value);
+      input.avgViews = Number(document.getElementById("avgViews").value);
+      input.uploadsPerMonth = Number(document.getElementById("uploadsPerMonth").value);
+      input.sponsorDeals = Number(document.getElementById("sponsorDeals").value);
+
+      document.getElementById("ageLabel").textContent = input.age + "세";
+      document.getElementById("careerLabel").textContent = input.career + "년";
+      document.getElementById("hoursLabel").textContent = input.hoursPerWeek + "시간";
+      document.getElementById("fameLabel").textContent = input.fame + "/10";
+      document.getElementById("incomeSourcesLabel").textContent = input.incomeSources + "개";
+      document.getElementById("uploadsLabel").textContent = input.uploadsPerMonth + "회";
+      document.getElementById("sponsorLabel").textContent = input.sponsorDeals + "회";
+
+      const job = JOBS.find(item => item.id === input.jobId);
+      const showCreator = job.category === "creator" || job.category === "celebrity";
+      document.getElementById("creatorOptions").style.display = showCreator ? "grid" : "none";
+      document.getElementById("customJobWrap").style.display = input.jobId === "custom" ? "grid" : "none";
+
+      renderResults();
+    }
+
+    function renderResults() {
+      const result = estimateIncome(input);
+      document.getElementById("homeResult").innerHTML = resultHTML(result);
+      document.getElementById("mainResult").innerHTML = resultHTML(result);
+      document.getElementById("comparison").innerHTML = comparisonHTML(result);
+    }
+
+    function toggleMerch() {
+      input.hasMerch = !input.hasMerch;
+      const btn = document.getElementById("hasMerch");
+      btn.textContent = input.hasMerch ? "있음" : "없음";
+      btn.classList.toggle("on", input.hasMerch);
+      updateInput();
+    }
+
+    function shareResult() {
+      const result = estimateIncome(input);
+      const text = `${result.jobName}의 월 추정 수익은 약 ${formatMoney(result.monthlyMin)} ~ ${formatMoney(result.monthlyMax)}입니다.`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => alert("결과가 클립보드에 복사됐어요!"));
+      } else {
+        alert(text);
+      }
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === pageId);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fillSelect(id, items, selectedValue) {
+      const select = document.getElementById(id);
+      select.innerHTML = items.map(item => {
+        const value = typeof item === "string" ? item : item.id;
+        const name = typeof item === "string" ? item : item.name;
+        return `<option value="${value}" ${value === selectedValue ? "selected" : ""}>${name}</option>`;
+      }).join("");
+    }
+
+    function renderRanking() {
+      const ranking = JOBS
+        .filter(job => job.id !== "custom")
+        .map(job => ({ ...job, avg: Math.round((job.baseMin + job.baseMax) / 2) }))
+        .sort((a, b) => b.avg - a.avg)
+        .slice(0, 8);
+
+      document.getElementById("rankingGrid").innerHTML = ranking.map((job, index) => `
+        <div class="rank-card">
+          <div class="rank-num">#${index + 1}</div>
+          <h3>${job.name}</h3>
+          <p>월 평균 기준값</p>
+          <div class="rank-money">약 ${formatMoney(job.avg)}</div>
+          <div class="bar-bg" style="margin-top:16px;background:rgba(255,255,255,0.12);">
+            <div class="bar-fill" style="width:${clamp((job.avg / 6000) * 100, 8, 100)}%;background:#67e8f9;"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function init() {
+      fillSelect("jobId", JOBS, input.jobId);
+      fillSelect("region", Object.keys(REGION_FACTOR), input.region);
+      fillSelect("position", Object.keys(POSITION_FACTOR), input.position);
+      fillSelect("employment", Object.keys(EMPLOYMENT_FACTOR), input.employment);
+      fillSelect("taxCountry", Object.keys(TAX_PROFILES), input.taxCountry);
+      fillSelect("platform", Object.keys(PLATFORMS), input.platform);
+      renderRanking();
+      updateInput();
+    }
+
+    init();
+  </script>
+</body>
+</html>
